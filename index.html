@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DARK KNIGHT: GOTHAM NIGHTFALL — 3D Action</title>
+  </head>
+  <body>
+    <div id="game-root"></div>
+
+    <!-- Detective Vision Tactical Scanline Overlay -->
+    <div id="detective-overlay" class="hidden">
+      <div class="dv-vignette"></div>
+      <div class="dv-scanlines"></div>
+      <div class="dv-badge">MOD DETECTIVE VISION // ANALIZĂ TACTICĂ ACTIVĂ</div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <section id="main-menu" class="overlay-screen">
+      <div class="menu-panel">
+        <div class="menu-eyebrow">GOTHAM CITY // 3D FREEFLOW ACTION</div>
+        <h1 class="menu-title">
+          <span class="title-bat">DARK KNIGHT</span>
+          <span class="title-sub">GOTHAM NIGHTFALL</span>
+        </h1>
+        <p class="menu-desc">
+          Patrulează acoperișurile gotice sub ploaie, planează cu pelerina, folosește Grapple Gun,
+          Detective Vision și sistemul de luptă Freeflow împotriva lui Titan Venom.
+        </p>
+
+        <div class="menu-actions">
+          <button id="btn-start-campaign" class="btn btn-primary">
+            <span class="btn-title">ÎNCEPE CAMPANIA</span>
+            <span class="btn-sub">3 Dispozitive + Boss Fight Titan Venom</span>
+          </button>
+          <button id="btn-start-arena" class="btn btn-secondary">
+            <span class="btn-title">MOD ARENA FREEFLOW</span>
+            <span class="btn-sub">Valuri infinite de luptă &amp; scor maxim</span>
+          </button>
+          <button id="btn-menu-options" class="btn btn-outline">
+            <span class="btn-title">OPȚIUNI &amp; TASTE</span>
+            <span class="btn-sub">Lista completă de taste, Gamepad, Audio și Grafică</span>
+          </button>
+        </div>
+
+        <div class="menu-footer-note">
+          Sfat: Intră în <strong>OPȚIUNI &amp; TASTE</strong> oricând (sau apasă <kbd class="kbd">ESC</kbd> în joc) pentru ghidul complet de taste.
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE MENU -->
+    <section id="pause-menu" class="overlay-screen hidden">
+      <div class="menu-panel compact">
+        <div class="menu-eyebrow">JOC ÎN PAUZĂ</div>
+        <h2 class="panel-heading">PAUZĂ</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" class="btn btn-primary">
+            <span class="btn-title">CONTINUĂ JOCUL</span>
+          </button>
+          <button id="btn-pause-options" class="btn btn-outline">
+            <span class="btn-title">OPȚIUNI &amp; TASTE</span>
+            <span class="btn-sub">Vezi toate tastele și modifică setările</span>
+          </button>
+          <button id="btn-pause-restart" class="btn btn-secondary">
+            <span class="btn-title">REÎNCEPE MISIUNEA</span>
+          </button>
+          <button id="btn-pause-menu" class="btn btn-danger">
+            <span class="btn-title">MENIU PRINCIPAL</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPTIONS MODAL (with Full Controls & Settings Tabs) -->
+    <section id="options-modal" class="overlay-screen hidden">
+      <div class="options-panel">
+        <div class="options-header">
+          <div>
+            <div class="menu-eyebrow">CONFIGURARE &amp; GHID COMPLET</div>
+            <h2 class="panel-heading">OPȚIUNI ȘI TASTE</h2>
+          </div>
+          <button id="btn-options-close" class="btn-icon-close" title="Închide">✕ ÎNAPOI</button>
+        </div>
+
+        <div class="options-tabs">
+          <button id="tab-btn-controls" class="tab-btn active">⌨️ TASTE ȘI CONTROALE</button>
+          <button id="tab-btn-settings" class="tab-btn">⚙️ SETĂRI AUDIO, CAMERĂ &amp; GRAFICĂ</button>
+        </div>
+
+        <!-- Tab 1: Complete Keyboard + Mouse + Gamepad Reference -->
+        <div id="tab-panel-controls" class="options-body">
+          <div class="controls-legend">
+            <span>ACȚIUNE</span>
+            <span>TASTATURĂ / MOUSE</span>
+            <span>GAMEPAD</span>
+          </div>
+          <div id="options-controls-list" class="controls-list"></div>
+        </div>
+
+        <!-- Tab 2: Settings -->
+        <div id="tab-panel-settings" class="options-body hidden">
+          <div class="settings-grid">
+            <label class="setting-row">
+              <div>
+                <div class="setting-title">Volum General</div>
+                <div class="setting-desc">Controlează toate efectele sonore și atmosfera</div>
+              </div>
+              <div class="setting-control">
+                <input id="opt-master-vol" type="range" min="0" max="100" value="75" />
+                <span id="val-master-vol" class="setting-val">75%</span>
+              </div>
+            </label>
+
+            <label class="setting-row">
+              <div>
+                <div class="setting-title">Volum Muzică &amp; Ploaie</div>
+                <div class="setting-desc">Coloana sonoră gotică și tobele de luptă</div>
+              </div>
+              <div class="setting-control">
+                <input id="opt-music-vol" type="range" min="0" max="100" value="55" />
+                <span id="val-music-vol" class="setting-val">55%</span>
+              </div>
+            </label>
+
+            <label class="setting-row">
+              <div>
+                <div class="setting-title">Sensibilitate Mouse / Cameră</div>
+                <div class="setting-desc">Viteza de rotire a camerei 3D</div>
+              </div>
+              <div class="setting-control">
+                <input id="opt-mouse-sens" type="range" min="30" max="250" value="100" />
+                <span id="val-mouse-sens" class="setting-val">1.00x</span>
+              </div>
+            </label>
+
+            <label class="setting-row">
+              <div>
+                <div class="setting-title">Câmp Vizual (FOV)</div>
+                <div class="setting-desc">Unghiul camerei third-person</div>
+              </div>
+              <div class="setting-control">
+                <input id="opt-fov" type="range" min="55" max="85" value="68" />
+                <span id="val-fov" class="setting-val">68°</span>
+              </div>
+            </label>
+
+            <label class="setting-row">
+              <div>
+                <div class="setting-title">Calitate Grafică &amp; Ploaie</div>
+                <div class="setting-desc">Ajustează umbrele și densitatea ploii pentru FPS optim</div>
+              </div>
+              <div class="setting-control">
+                <select id="opt-quality" class="setting-select">
+                  <option value="high">Ridicată (Umbre + Ploaie densă)</option>
+                  <option value="medium">Medie (Echilibrată)</option>
+                  <option value="low">Performanță (FPS Maxim)</option>
+                </select>
+              </div>
+            </label>
+
+            <label class="setting-row checkbox-row">
+              <div>
+                <div class="setting-title">Inversare Axă Y (Cameră)</div>
+                <div class="setting-desc">Inversează mișcarea verticală a mouse-ului</div>
+              </div>
+              <input id="opt-invert-y" type="checkbox" />
+            </label>
+
+            <label class="setting-row checkbox-row">
+              <div>
+                <div class="setting-title">Afișare Bară Scurtături Taste pe HUD</div>
+                <div class="setting-desc">Arată un rezumat discret al tastelor în partea de jos a ecranului</div>
+              </div>
+              <input id="opt-show-hints" type="checkbox" checked />
+            </label>
+          </div>
+
+          <div class="settings-footer">
+            <button id="btn-options-reset" class="btn btn-secondary btn-sm">Resetează la valorile implicite</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VICTORY / DEFEAT END SCREEN -->
+    <section id="end-screen" class="overlay-screen hidden">
+      <div class="menu-panel compact">
+        <div class="menu-eyebrow">RAPORT MISIUNE GOTHAM</div>
+        <h2 id="end-title" class="end-title">GOTHAM ESTE SALVAT!</h2>
+        <p id="end-subtitle" class="menu-desc"></p>
+
+        <div class="end-stats">
+          <div class="stat-box">
+            <span class="stat-label">SCOR FINAL</span>
+            <span id="end-score" class="stat-val">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">COMBO MAXIM</span>
+            <span id="end-combo" class="stat-val">x0</span>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-end-retry" class="btn btn-primary">
+            <span class="btn-title">JOACĂ DIN NOU</span>
+          </button>
+          <button id="btn-end-menu" class="btn btn-outline">
+            <span class="btn-title">MENIU PRINCIPAL</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top Left: Armor, Score, Takedown -->
+      <div class="hud-top-left">
+        <div class="hud-card">
+          <div class="hud-row-between">
+            <span class="hud-label">ARMURĂ CAVALER</span>
+            <span id="hud-hp-text" class="hud-val">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="hud-hp-fill" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+
+          <div class="hud-row-between mt-sm">
+            <span id="hud-takedown-label" class="hud-label gold">SPECIAL TAKEDOWN</span>
+            <span class="hud-score-wrap">SCOR: <strong id="hud-score">0</strong></span>
+          </div>
+          <div class="bar-track thin">
+            <div id="hud-takedown-fill" class="bar-fill gold-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="hud-status-badge" class="status-badge hidden"></div>
+      </div>
+
+      <!-- Top Center: Boss Health Bar + Pointer Lock Hint -->
+      <div class="hud-top-center">
+        <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+          <div id="boss-name" class="boss-name">TITAN VENOM</div>
+          <div class="bar-track boss-track">
+            <div id="boss-hp-fill" class="bar-fill boss-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <button id="pointer-lock-hint" class="pointer-hint hidden">
+          Click pe ecran pentru control complet al camerei cu Mouse-ul • [ESC] Pauză / Opțiuni
+        </button>
+
+        <div id="hud-alerts" class="hud-alerts"></div>
+      </div>
+
+      <!-- Top Right: Objective + Quick Options button -->
+      <div class="hud-top-right">
+        <div class="hud-card objective-card">
+          <div class="hud-label cyan">OBIECTIV ACTIV</div>
+          <div id="hud-obj-title" class="obj-title">...</div>
+          <div id="hud-obj-sub" class="obj-sub">...</div>
+        </div>
+        <button id="btn-hud-options" class="btn-hud-opt" title="Opțiuni și Taste">
+          ⚙️ OPȚIUNI / TASTE [ESC]
+        </button>
+      </div>
+
+      <!-- Center Dynamic Prompts -->
+      <div id="counter-banner" class="counter-banner hidden">⚡ [CLICK DREAPTA / K] CONTRAATAC! ⚡</div>
+      <div id="context-prompt" class="context-prompt hidden"></div>
+
+      <!-- 3D Projected Grapple Reticle -->
+      <div id="grapple-reticle" class="grapple-reticle hidden">
+        <div class="grapple-diamond"></div>
+        <div id="grapple-label" class="grapple-label">[E] GRAPPLE</div>
+      </div>
+
+      <!-- Center Left: Freeflow Combo Meter -->
+      <div id="hud-combo-wrap" class="combo-wrap hidden">
+        <div id="hud-combo-value" class="combo-value">x1</div>
+        <div class="combo-tag">FREEFLOW COMBO</div>
+        <div class="combo-track">
+          <div id="hud-combo-bar" class="combo-fill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Gadgets -->
+      <div class="hud-gadgets">
+        <div id="slot-batarang" class="gadget-slot">
+          <span class="gadget-key">Q</span>
+          <span class="gadget-name">BATARANG</span>
+        </div>
+        <div id="slot-smoke" class="gadget-slot">
+          <span class="gadget-key">F</span>
+          <span class="gadget-name">FUMIGENĂ</span>
+        </div>
+        <div id="slot-detective" class="gadget-slot">
+          <span class="gadget-key">V</span>
+          <span class="gadget-name">DETECTIVE</span>
+        </div>
+        <div id="slot-grapple" class="gadget-slot">
+          <span class="gadget-key">E</span>
+          <span class="gadget-name">GRAPPLE</span>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Compact Key Hints Bar (toggleable in Options) -->
+      <div id="hud-key-hints" class="hud-key-hints">
+        <span><kbd class="kbd sm">WASD</kbd> Mișcare</span>
+        <span><kbd class="kbd sm">SPACE</kbd> Salt/Planare</span>
+        <span><kbd class="kbd sm">E</kbd> Grapple</span>
+        <span><kbd class="kbd sm">LMB</kbd> Atac</span>
+        <span><kbd class="kbd sm">RMB</kbd> Contraatac</span>
+        <span><kbd class="kbd sm">R</kbd> Takedown</span>
+        <span><kbd class="kbd sm">Q</kbd> Batarang</span>
+        <span><kbd class="kbd sm">F</kbd> Fum</span>
+        <span><kbd class="kbd sm">V</kbd> Detective</span>
+        <span><kbd class="kbd sm">ESC</kbd> Opțiuni</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
