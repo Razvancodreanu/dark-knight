@@ -9,7 +9,7 @@ const initialSettings = loadSettings();
 let engine!: GothamGameEngine;
 
 const ui = new GothamUI(initialSettings, {
-  onStartGame: (mode) => engine.startGame(mode),
+  onStartGame: (mode, map) => engine.startGame(mode, map),
   onPauseGame: () => engine.pauseGame(),
   onResumeGame: () => engine.resumeGame(),
   onReturnToMenu: () => engine.returnToMenu(),

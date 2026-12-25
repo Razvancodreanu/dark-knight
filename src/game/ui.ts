@@ -1,8 +1,8 @@
 import { DEFAULT_SETTINGS, KEY_BINDINGS, saveSettings } from './settings';
-import { GameMode, GamePhase, GameSettings, GraphicsQuality, HudSnapshot } from './types';
+import { GameMap, GameMode, GamePhase, GameSettings, GraphicsQuality, HudSnapshot } from './types';
 
 export interface UiHandlers {
-  onStartGame: (mode: GameMode) => void;
+  onStartGame: (mode: GameMode, map: GameMap) => void;
   onPauseGame: () => void;
   onResumeGame: () => void;
   onReturnToMenu: () => void;
@@ -16,7 +16,6 @@ export class GothamUI {
   private currentPhase: GamePhase = 'menu';
   private optionsReturnPhase: 'menu' | 'paused' = 'menu';
 
-  // Panels
   private mainMenuEl = document.getElementById('main-menu')!;
   private pauseMenuEl = document.getElementById('pause-menu')!;
   private optionsModalEl = document.getElementById('options-modal')!;
@@ -24,7 +23,6 @@ export class GothamUI {
   private hudEl = document.getElementById('hud')!;
   private detectiveOverlayEl = document.getElementById('detective-overlay')!;
 
-  // HUD elements
   private hpFillEl = document.getElementById('hud-hp-fill')!;
   private hpTextEl = document.getElementById('hud-hp-text')!;
   private scoreEl = document.getElementById('hud-score')!;
@@ -46,22 +44,29 @@ export class GothamUI {
   private keyHintsBarEl = document.getElementById('hud-key-hints')!;
   private pointerBannerEl = document.getElementById('pointer-lock-hint')!;
 
-  // Gadget slot cooldown overlays
+  // Gadgets & Batmobile HUD
+  private gadgetsOnFootEl = document.getElementById('hud-gadgets-foot')!;
+  private batmobileHudEl = document.getElementById('hud-batmobile-dash')!;
+  private batSpeedEl = document.getElementById('bat-speed-val')!;
+  private batBoostFillEl = document.getElementById('bat-boost-fill')!;
+  private batEmpStatusEl = document.getElementById('bat-emp-status')!;
+  private batPromptEl = document.getElementById('batmobile-prompt')!;
+
   private slotBatarangEl = document.getElementById('slot-batarang')!;
   private slotSmokeEl = document.getElementById('slot-smoke')!;
   private slotDetectiveEl = document.getElementById('slot-detective')!;
   private slotGrappleEl = document.getElementById('slot-grapple')!;
+  private slotBatmobileEl = document.getElementById('slot-batmobile')!;
 
-  // Status badges
   private statusBadgeEl = document.getElementById('hud-status-badge')!;
 
-  // End screen elements
   private endTitleEl = document.getElementById('end-title')!;
   private endSubtitleEl = document.getElementById('end-subtitle')!;
   private endScoreEl = document.getElementById('end-score')!;
   private endComboEl = document.getElementById('end-combo')!;
 
   private lastMode: GameMode = 'campaign';
+  private lastMap: GameMap = 'streets';
 
   constructor(settings: GameSettings, handlers: UiHandlers) {
     this.settings = { ...settings };
@@ -75,10 +80,17 @@ export class GothamUI {
 
   private renderKeyBindingsTable(): void {
     const container = document.getElementById('options-controls-list')!;
-    const categories: Array<'Deplasare și Planare' | 'Luptă Freeflow' | 'Gadgeturi și Stealth' | 'Sistem și Cameră'> = [
+    const categories: Array<
+      | 'Deplasare și Planare'
+      | 'Luptă Freeflow'
+      | 'Gadgeturi și Stealth'
+      | 'Batmobil (Planșa Străzi)'
+      | 'Sistem și Cameră'
+    > = [
       'Deplasare și Planare',
       'Luptă Freeflow',
       'Gadgeturi și Stealth',
+      'Batmobil (Planșa Străzi)',
       'Sistem și Cameră',
     ];
 
@@ -110,14 +122,21 @@ export class GothamUI {
   }
 
   private bindButtons(): void {
-    // Main Menu
-    document.getElementById('btn-start-campaign')!.addEventListener('click', () => {
+    // Main Menu Map & Mode Buttons
+    document.getElementById('btn-start-streets')!.addEventListener('click', () => {
       this.lastMode = 'campaign';
-      this.handlers.onStartGame('campaign');
+      this.lastMap = 'streets';
+      this.handlers.onStartGame('campaign', 'streets');
+    });
+    document.getElementById('btn-start-rooftops')!.addEventListener('click', () => {
+      this.lastMode = 'campaign';
+      this.lastMap = 'rooftops';
+      this.handlers.onStartGame('campaign', 'rooftops');
     });
     document.getElementById('btn-start-arena')!.addEventListener('click', () => {
       this.lastMode = 'arena';
-      this.handlers.onStartGame('arena');
+      this.lastMap = 'rooftops';
+      this.handlers.onStartGame('arena', 'rooftops');
     });
     document.getElementById('btn-menu-options')!.addEventListener('click', () => {
       this.openOptions('menu', 'controls');
@@ -129,22 +148,19 @@ export class GothamUI {
       this.openOptions('paused', 'controls');
     });
     document.getElementById('btn-pause-restart')!.addEventListener('click', () => {
-      this.handlers.onStartGame(this.lastMode);
+      this.handlers.onStartGame(this.lastMode, this.lastMap);
     });
     document.getElementById('btn-pause-menu')!.addEventListener('click', () => this.handlers.onReturnToMenu());
 
     // End Screen
     document.getElementById('btn-end-retry')!.addEventListener('click', () => {
-      this.handlers.onStartGame(this.lastMode);
+      this.handlers.onStartGame(this.lastMode, this.lastMap);
     });
     document.getElementById('btn-end-menu')!.addEventListener('click', () => this.handlers.onReturnToMenu());
 
-    // Options modal tabs
-    const tabControlsBtn = document.getElementById('tab-btn-controls')!;
-    const tabSettingsBtn = document.getElementById('tab-btn-settings')!;
-    tabControlsBtn.addEventListener('click', () => this.switchOptionsTab('controls'));
-    tabSettingsBtn.addEventListener('click', () => this.switchOptionsTab('settings'));
-
+    // Options tabs
+    document.getElementById('tab-btn-controls')!.addEventListener('click', () => this.switchOptionsTab('controls'));
+    document.getElementById('tab-btn-settings')!.addEventListener('click', () => this.switchOptionsTab('settings'));
     document.getElementById('btn-options-close')!.addEventListener('click', () => this.closeOptions());
     document.getElementById('btn-options-reset')!.addEventListener('click', () => {
       this.settings = { ...DEFAULT_SETTINGS };
@@ -153,7 +169,7 @@ export class GothamUI {
       this.handlers.onSettingsChanged(this.settings);
     });
 
-    // Quick Pause/Options button on HUD
+    // HUD Quick Options
     document.getElementById('btn-hud-options')!.addEventListener('click', () => {
       if (this.currentPhase === 'playing') {
         this.handlers.onPauseGame();
@@ -165,7 +181,7 @@ export class GothamUI {
       this.handlers.onRequestPointerLock();
     });
 
-    // Settings inputs
+    // Settings controls
     const masterVol = document.getElementById('opt-master-vol') as HTMLInputElement;
     const musicVol = document.getElementById('opt-music-vol') as HTMLInputElement;
     const sens = document.getElementById('opt-mouse-sens') as HTMLInputElement;
@@ -240,7 +256,7 @@ export class GothamUI {
 
   public setPhase(
     phase: GamePhase,
-    summary?: { score: number; maxCombo: number; mode: GameMode; wave: number }
+    summary?: { score: number; maxCombo: number; mode: GameMode; map: GameMap; wave: number }
   ): void {
     this.currentPhase = phase;
     this.mainMenuEl.classList.toggle('hidden', phase !== 'menu');
@@ -258,7 +274,9 @@ export class GothamUI {
       this.endTitleEl.className = `end-title ${phase}`;
       this.endSubtitleEl.textContent =
         phase === 'victory'
-          ? 'Ai neutralizat dispozitivele și l-ai învins pe Titan Venom.'
+          ? summary.map === 'streets'
+            ? 'Ai eliberat străzile din Gotham cu Batmobilul și l-ai învins pe Titan Venom!'
+            : 'Ai neutralizat dispozitivele și l-ai învins pe Titan Venom.'
           : summary.mode === 'arena'
             ? `Ai rezistat până la Valul ${summary.wave} în Arena Freeflow.`
             : 'Gotham încă are nevoie de tine. Ridică-te și reia misiunea!';
@@ -268,16 +286,12 @@ export class GothamUI {
   }
 
   public updateHud(hud: HudSnapshot): void {
-    // Health bar
     const hpPct = Math.max(0, Math.min(100, (hud.health / hud.maxHealth) * 100));
     this.hpFillEl.style.width = `${hpPct}%`;
     this.hpFillEl.classList.toggle('low', hpPct < 30);
     this.hpTextEl.textContent = `${hud.health} / ${hud.maxHealth}`;
-
-    // Score
     this.scoreEl.textContent = hud.score.toLocaleString('ro-RO');
 
-    // Combo
     if (hud.combo > 0) {
       this.comboWrapEl.classList.remove('hidden');
       this.comboValueEl.textContent = `x${hud.combo}`;
@@ -287,38 +301,54 @@ export class GothamUI {
       this.comboWrapEl.classList.add('hidden');
     }
 
-    // Special Takedown meter
     this.takedownFillEl.style.width = `${hud.takedownProgress * 100}%`;
     this.takedownFillEl.classList.toggle('ready', hud.takedownReady);
     this.takedownLabelEl.textContent = hud.takedownReady ? '[R] SPECIAL TAKEDOWN GATA!' : 'SPECIAL TAKEDOWN';
 
-    // Objective
     this.objTitleEl.textContent = hud.objectiveTitle;
     this.objSubEl.textContent = hud.objectiveSub;
 
-    // Detective vision tactical overlay
     this.detectiveOverlayEl.classList.toggle('hidden', !hud.detectiveVision);
     this.slotDetectiveEl.classList.toggle('active', hud.detectiveVision);
-
-    // Cooldown visual state
     this.slotBatarangEl.classList.toggle('cooling', hud.batarangCooldown > 0.01);
     this.slotSmokeEl.classList.toggle('cooling', hud.smokeCooldown > 0.01);
     this.slotGrappleEl.classList.toggle('ready-glow', Boolean(hud.grappleTarget));
+    this.slotBatmobileEl.classList.toggle('hidden', !hud.hasBatmobile);
+    this.slotBatmobileEl.classList.toggle('ready-glow', hud.hasBatmobile && Boolean(hud.batmobilePrompt));
 
-    // Status pill (Glide / Stealth / Smoke)
-    const statusText = hud.inSmoke
-      ? 'ASCUNS ÎN FUM'
-      : hud.isGliding
-        ? 'PLANARE CU PELERINA'
-        : hud.isGrappling
-          ? 'GRAPPLE ACTIV'
-          : hud.isCrouching
-            ? 'MOD STEALTH'
-            : '';
+    // Toggle between On-Foot Gadgets and Batmobile Dashboard!
+    this.gadgetsOnFootEl.classList.toggle('hidden', hud.inBatmobile);
+    this.batmobileHudEl.classList.toggle('hidden', !hud.inBatmobile);
+
+    if (hud.inBatmobile) {
+      this.batSpeedEl.textContent = String(hud.batmobileSpeedKmh);
+      this.batBoostFillEl.style.width = `${Math.round(hud.batmobileBoost * 100)}%`;
+      this.batEmpStatusEl.textContent = hud.batmobileEmpCooldown > 0.05 ? 'REÎNCĂRCARE EMP...' : '[CLICK STÂNGA] TUN EMP GATA';
+      this.batEmpStatusEl.classList.toggle('cooling', hud.batmobileEmpCooldown > 0.05);
+    }
+
+    // Batmobile summon/enter prompt when on foot
+    if (hud.batmobilePrompt && !hud.inBatmobile) {
+      this.batPromptEl.classList.remove('hidden');
+      this.batPromptEl.textContent = hud.batmobilePrompt;
+    } else {
+      this.batPromptEl.classList.add('hidden');
+    }
+
+    const statusText = hud.inBatmobile
+      ? 'LA VOLANUL BATMOBILULUI'
+      : hud.inSmoke
+        ? 'ASCUNS ÎN FUM'
+        : hud.isGliding
+          ? 'PLANARE CU PELERINA'
+          : hud.isGrappling
+            ? 'GRAPPLE ACTIV'
+            : hud.isCrouching
+              ? 'MOD STEALTH'
+              : '';
     this.statusBadgeEl.textContent = statusText;
     this.statusBadgeEl.classList.toggle('hidden', !statusText);
 
-    // Grapple 3D projected reticle
     if (hud.grappleTarget) {
       this.grappleReticleEl.classList.remove('hidden');
       this.grappleReticleEl.style.left = `${hud.grappleTarget.screenX}px`;
@@ -328,10 +358,8 @@ export class GothamUI {
       this.grappleReticleEl.classList.add('hidden');
     }
 
-    // Counter prompt
     this.counterBannerEl.classList.toggle('hidden', !hud.counterPrompt);
 
-    // Context prompt (Disarm / Silent Takedown)
     if (hud.disarmPrompt) {
       this.contextPromptEl.classList.remove('hidden');
       this.contextPromptEl.textContent = `[R] DEZAMORSEAZĂ: ${hud.disarmPrompt.name}`;
@@ -342,7 +370,6 @@ export class GothamUI {
       this.contextPromptEl.classList.add('hidden');
     }
 
-    // Boss bar
     if (hud.boss) {
       this.bossBarWrapEl.classList.remove('hidden');
       this.bossNameEl.textContent = hud.boss.enraged ? `${hud.boss.name} (FURIE VENOM!)` : hud.boss.name;
@@ -352,10 +379,33 @@ export class GothamUI {
       this.bossBarWrapEl.classList.add('hidden');
     }
 
-    // Alerts
-    this.alertsEl.innerHTML = hud.alerts.map((a) => `<div class="hud-alert">${a}</div>`).join('');
+    // Dynamic bottom key hints bar (adapts between Batmobile & On-Foot!)
+    if (hud.inBatmobile) {
+      this.keyHintsBarEl.innerHTML = `
+        <span><kbd class="kbd sm">WASD</kbd> Condus</span>
+        <span><kbd class="kbd sm">SHIFT</kbd> Nitro Boost</span>
+        <span><kbd class="kbd sm">SPACE</kbd> Drift</span>
+        <span><kbd class="kbd sm">LMB</kbd> Tun EMP</span>
+        <span><kbd class="kbd sm">G</kbd> Coboară</span>
+        <span><kbd class="kbd sm">SPACE+G</kbd> Eject Launch</span>
+        <span><kbd class="kbd sm">V</kbd> Detective</span>
+        <span><kbd class="kbd sm">ESC</kbd> Opțiuni</span>`;
+    } else {
+      this.keyHintsBarEl.innerHTML = `
+        <span><kbd class="kbd sm">WASD</kbd> Mișcare</span>
+        <span><kbd class="kbd sm">SPACE</kbd> Salt/Planare</span>
+        <span><kbd class="kbd sm">E</kbd> Grapple</span>
+        ${hud.hasBatmobile ? '<span><kbd class="kbd sm">G</kbd> Batmobil</span>' : ''}
+        <span><kbd class="kbd sm">LMB</kbd> Atac</span>
+        <span><kbd class="kbd sm">RMB</kbd> Contraatac</span>
+        <span><kbd class="kbd sm">R</kbd> Takedown</span>
+        <span><kbd class="kbd sm">Q</kbd> Batarang</span>
+        <span><kbd class="kbd sm">F</kbd> Fum</span>
+        <span><kbd class="kbd sm">V</kbd> Detective</span>
+        <span><kbd class="kbd sm">ESC</kbd> Opțiuni</span>`;
+    }
 
-    // Pointer lock subtle hint
+    this.alertsEl.innerHTML = hud.alerts.map((a) => `<div class="hud-alert">${a}</div>`).join('');
     this.pointerBannerEl.classList.toggle('hidden', hud.pointerLocked);
   }
 }

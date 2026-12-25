@@ -29,9 +29,13 @@
         </p>
 
         <div class="menu-actions">
-          <button id="btn-start-campaign" class="btn btn-primary">
-            <span class="btn-title">ÎNCEPE CAMPANIA</span>
-            <span class="btn-sub">3 Dispozitive + Boss Fight Titan Venom</span>
+          <button id="btn-start-streets" class="btn btn-batmobile">
+            <span class="btn-title">🦇 PLANȘA: STRĂZILE DIN GOTHAM (PE JOS + BATMOBIL)</span>
+            <span class="btn-sub">Explorează pe jos, cheamă și condu Batmobilul [G], Nitro, Tun EMP &amp; Baricade</span>
+          </button>
+          <button id="btn-start-rooftops" class="btn btn-primary">
+            <span class="btn-title">PLANȘA: ACOPERIȘURILE DIN GOTHAM</span>
+            <span class="btn-sub">Parkour pe acoperișuri, Grapple, Planare, 3 Dispozitive + Boss Fight</span>
           </button>
           <button id="btn-start-arena" class="btn btn-secondary">
             <span class="btn-title">MOD ARENA FREEFLOW</span>
@@ -39,7 +43,7 @@
           </button>
           <button id="btn-menu-options" class="btn btn-outline">
             <span class="btn-title">OPȚIUNI &amp; TASTE</span>
-            <span class="btn-sub">Lista completă de taste, Gamepad, Audio și Grafică</span>
+            <span class="btn-sub">Lista completă de taste (Pe jos + Batmobil + Gamepad), Audio și Grafică</span>
           </button>
         </div>
 
@@ -268,6 +272,7 @@
       <!-- Center Dynamic Prompts -->
       <div id="counter-banner" class="counter-banner hidden">⚡ [CLICK DREAPTA / K] CONTRAATAC! ⚡</div>
       <div id="context-prompt" class="context-prompt hidden"></div>
+      <div id="batmobile-prompt" class="batmobile-prompt hidden">[G] URCĂ ÎN BATMOBIL</div>
 
       <!-- 3D Projected Grapple Reticle -->
       <div id="grapple-reticle" class="grapple-reticle hidden">
@@ -284,8 +289,12 @@
         </div>
       </div>
 
-      <!-- Bottom Right: Gadgets -->
-      <div class="hud-gadgets">
+      <!-- Bottom Right: On-Foot Gadgets -->
+      <div id="hud-gadgets-foot" class="hud-gadgets">
+        <div id="slot-batmobile" class="gadget-slot hidden">
+          <span class="gadget-key">G</span>
+          <span class="gadget-name">BATMOBIL</span>
+        </div>
         <div id="slot-batarang" class="gadget-slot">
           <span class="gadget-key">Q</span>
           <span class="gadget-name">BATARANG</span>
@@ -301,6 +310,23 @@
         <div id="slot-grapple" class="gadget-slot">
           <span class="gadget-key">E</span>
           <span class="gadget-name">GRAPPLE</span>
+        </div>
+      </div>
+
+      <!-- Bottom Right: Batmobile Cockpit Telemetry Dashboard -->
+      <div id="hud-batmobile-dash" class="batmobile-dash hidden">
+        <div class="bat-speed-block">
+          <span id="bat-speed-val" class="bat-speed-num">0</span>
+          <span class="bat-speed-unit">KM/H</span>
+        </div>
+        <div class="bat-bars">
+          <div class="hud-row-between">
+            <span class="hud-label cyan">AFTERBURNER NITRO [SHIFT]</span>
+          </div>
+          <div class="bar-track thin">
+            <div id="bat-boost-fill" class="bar-fill boost-fill" style="width: 100%"></div>
+          </div>
+          <div id="bat-emp-status" class="bat-emp-status">[CLICK STÂNGA] TUN EMP GATA</div>
         </div>
       </div>
 

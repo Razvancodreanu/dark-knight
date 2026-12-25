@@ -1,6 +1,6 @@
 # DARK KNIGHT: GOTHAM NIGHTFALL (3D)
 
-Joc 3D de acțiune, stealth și luptă Freeflow în browser, construit cu **Vite, TypeScript și Three.js**.
+Joc 3D de acțiune, stealth, Freeflow Combat și Batmobil în browser, construit cu **Vite, TypeScript și Three.js**.
 
 ## Rulare locală
 
@@ -11,9 +11,13 @@ npm run dev
 
 Apoi deschide `http://localhost:5173`.
 
-## Funcționalități principale
-- **Gotham City 3D pe timp de noapte**: acoperișuri gotice, Turnul cu Ceas, Ace Chemicals, Monarch Theatre, Iceberg Lounge, Bat-Signal pe cer, ploaie dinamică și fulgere.
-- **Mobilitate & Planare**: alergare, salt, **Grapple Gun (`E`)** pe gargui și acoperișuri, plus **planare cu pelerina (`Space` în aer)**.
-- **Luptă Freeflow**: atacuri magnetice între inamici (`Click Stânga`), **Contraatac (`Click Dreapta`)** la indicatorul fulger albastru și **Special Combo Takedown (`R`)** la Combo x5+.
-- **Gadgeturi & Stealth**: **Detective Vision (`V`)**, **Batarang (`Q`)**, **Bombă Fumigenă (`F`)**, mod furișare (`C`) și Silent Takedown.
-- **Secțiune Opțiuni & Taste**: accesibilă din Meniul Principal și din Pauză (`ESC` / `P`), cu lista completă a tastelor (Tastatură + Mouse + Gamepad) și setări de volum, sensibilitate, FOV și grafică.
+## Planșe și Funcționalități
+- **Planșa: Străzile din Gotham (Pe Jos + Batmobil)**:
+  - Explorează bulevardele ploioase pe jos, luptă Freeflow pe asfalt, urcă cu **Grapple Gun (`E`)** pe clădiri sau apasă **`G`** pentru a urca/chema **Batmobilul**.
+  - Condu Batmobilul (`WASD`), activează **Afterburner Nitro (`Shift`)**, fă **Drift (`Space`)**, sparge baricadele bandelor cu **Tunul EMP (`Click Stânga`)** și lansează-te direct în planare cu **Eject Launch (`Space + G`)**.
+- **Planșa: Acoperișurile din Gotham**:
+  - Acoperișuri gotice multi-nivel (Wayne Tower Plaza, Turnul cu Ceas, Ace Chemicals, Monarch Theatre, Iceberg Lounge), ploaie dinamică, fulgere și **Bat-Signal** pe cer.
+- **Luptă Freeflow & Gadgeturi**:
+  - Atacuri magnetice (`Click Stânga`), **Contraatac (`Click Dreapta`)**, **Special Combo Takedown (`R`)**, **Detective Vision (`V`)**, **Batarang (`Q`)** și **Bombă Fumigenă (`F`)**.
+- **Secțiune Opțiuni & Taste**:
+  - Accesibilă din Meniul Principal și din Pauză (`ESC` / `P`), cu ghidul complet de taste (Pe Jos + Batmobil + Gamepad) și setări de volum, sensibilitate, FOV și grafică.

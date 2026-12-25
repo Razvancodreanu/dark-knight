@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 export type GameMode = 'campaign' | 'arena';
+export type GameMap = 'rooftops' | 'streets';
 export type GamePhase = 'menu' | 'playing' | 'paused' | 'victory' | 'defeat';
 export type GraphicsQuality = 'high' | 'medium' | 'low';
 
@@ -15,7 +16,12 @@ export interface GameSettings {
 }
 
 export interface KeyBindingInfo {
-  category: 'Deplasare și Planare' | 'Luptă Freeflow' | 'Gadgeturi și Stealth' | 'Sistem și Cameră';
+  category:
+    | 'Deplasare și Planare'
+    | 'Luptă Freeflow'
+    | 'Gadgeturi și Stealth'
+    | 'Batmobil (Planșa Străzi)'
+    | 'Sistem și Cameră';
   action: string;
   keyboard: string[];
   gamepad: string;
@@ -29,9 +35,18 @@ export interface BuildingBox {
   z: number;
   width: number;
   depth: number;
-  height: number; // Top surface Y (base is at Y = -30)
+  height: number; // Top surface Y
   isPlayable: boolean;
   hasParapet?: boolean;
+}
+
+export interface StreetRamp {
+  x: number;
+  z: number;
+  width: number;
+  length: number;
+  height: number;
+  dirZ: 1 | -1; // direction going upward
 }
 
 export interface GrapplePoint {
@@ -50,6 +65,8 @@ export interface DisruptorObjective {
   radius: number;
   disarmed: boolean;
   progress: number; // 0..1
+  health?: number;
+  maxHealth?: number;
   mesh: THREE.Group;
   beaconLight: THREE.PointLight;
   ringMesh: THREE.Mesh;
@@ -72,6 +89,13 @@ export interface BatarangProjectile {
   active: boolean;
 }
 
+export interface EmpProjectile {
+  mesh: THREE.Mesh;
+  position: THREE.Vector3;
+  velocity: THREE.Vector3;
+  life: number;
+}
+
 export interface FloatingFX {
   mesh: THREE.Object3D;
   velocity: THREE.Vector3;
@@ -82,7 +106,16 @@ export interface FloatingFX {
 }
 
 export type EnemyType = 'thug' | 'armored' | 'sniper' | 'boss';
-export type EnemyState = 'patrol' | 'suspicious' | 'combat' | 'windup' | 'attacking' | 'stunned' | 'downed' | 'boss_charge' | 'boss_slam';
+export type EnemyState =
+  | 'patrol'
+  | 'suspicious'
+  | 'combat'
+  | 'windup'
+  | 'attacking'
+  | 'stunned'
+  | 'downed'
+  | 'boss_charge'
+  | 'boss_slam';
 
 export interface HudSnapshot {
   health: number;
@@ -112,6 +145,15 @@ export interface HudSnapshot {
     name: string;
     progress: number;
   } | null;
+  // Batmobile HUD data
+  hasBatmobile: boolean;
+  inBatmobile: boolean;
+  batmobileSpeedKmh: number;
+  batmobileBoost: number; // 0..1
+  batmobileEmpCooldown: number; // 0..1
+  batmobilePrompt: string | null;
+  batmobileSummoning: boolean;
+
   objectiveTitle: string;
   objectiveSub: string;
   enemiesRemaining: number;
@@ -126,4 +168,5 @@ export interface HudSnapshot {
   combatMusicIntensity: number;
   pointerLocked: boolean;
   mode: GameMode;
+  map: GameMap;
 }

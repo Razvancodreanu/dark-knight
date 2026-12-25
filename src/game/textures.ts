@@ -276,3 +276,58 @@ export function createClockFaceTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+/**
+ * Rain-slicked Gotham wet asphalt street texture with yellow lane markings and puddles.
+ */
+export function createAsphaltRoadTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#131720';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fine asphalt aggregate noise
+  for (let i = 0; i < 6000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const v = 14 + Math.floor(Math.random() * 20);
+    ctx.fillStyle = `rgb(${v}, ${v + 2}, ${v + 7})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Wet rain puddles reflecting midnight blue
+  for (let i = 0; i < 16; i++) {
+    const px = Math.random() * 512;
+    const py = Math.random() * 512;
+    const r = 24 + Math.random() * 55;
+    const grad = ctx.createRadialGradient(px, py, 2, px, py, r);
+    grad.addColorStop(0, 'rgba(65, 110, 170, 0.24)');
+    grad.addColorStop(1, 'rgba(15, 22, 34, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Double yellow center stripe
+  ctx.fillStyle = 'rgba(234, 179, 8, 0.72)';
+  ctx.fillRect(247, 0, 6, 512);
+  ctx.fillRect(259, 0, 6, 512);
+
+  // White dashed outer lane lines
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
+  for (let y = 16; y < 512; y += 64) {
+    ctx.fillRect(118, y, 5, 34);
+    ctx.fillRect(389, y, 5, 34);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+

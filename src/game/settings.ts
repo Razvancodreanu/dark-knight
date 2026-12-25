@@ -136,6 +136,43 @@ export const KEY_BINDINGS: KeyBindingInfo[] = [
     description: 'Evidențiază inamicii prin pereți, punctele Grapple și obiectivele',
   },
 
+  // Batmobil (Planșa Străzi)
+  {
+    category: 'Batmobil (Planșa Străzi)',
+    action: 'Urcă / Coboară sau Cheamă Batmobilul',
+    keyboard: ['G'],
+    gamepad: 'D-Pad Jos / LB+RB',
+    description: 'Urcă când ești lângă el, coboară când conduci, sau cheamă-l automat la tine pe stradă',
+  },
+  {
+    category: 'Batmobil (Planșa Străzi)',
+    action: 'Condus Batmobil (Accelerație / Frână / Viraj)',
+    keyboard: ['W', 'A', 'S', 'D'],
+    gamepad: 'Stick Stâng / RT+LT',
+    description: 'Condu pe bulevardele din Gotham; șocul electric neletal aruncă inamicii din drum',
+  },
+  {
+    category: 'Batmobil (Planșa Străzi)',
+    action: 'Afterburner / Nitro Boost',
+    keyboard: ['Shift'],
+    gamepad: 'A / Cross',
+    description: 'Activează turbina cu flacără albastră pentru viteză maximă și sărituri pe rampe',
+  },
+  {
+    category: 'Batmobil (Planșa Străzi)',
+    action: 'Frână de mână / Drift (în Batmobil)',
+    keyboard: ['Space'],
+    gamepad: 'B / Circle',
+    description: 'Viraje strânse și drift rapid pe asfaltul umed din Gotham',
+  },
+  {
+    category: 'Batmobil (Planșa Străzi)',
+    action: 'Tun Immobilizer EMP (în Batmobil)',
+    keyboard: ['Click Stânga', 'J'],
+    gamepad: 'X / RB',
+    description: 'Trage proiectile EMP care distrug baricadele blindate și amețesc inamicii / Boss-ul',
+  },
+
   // Sistem și Cameră
   {
     category: 'Sistem și Cameră',

@@ -13,6 +13,8 @@ export class GothamAudio {
   private rainGain: GainNode | null = null;
   private droneOsc1: OscillatorNode | null = null;
   private droneOsc2: OscillatorNode | null = null;
+  private engineOsc: OscillatorNode | null = null;
+  private engineGain: GainNode | null = null;
   private combatPulseGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
 
@@ -123,6 +125,84 @@ export class GothamAudio {
     this.combatPulseGain = this.ctx.createGain();
     this.combatPulseGain.gain.value = 0.0;
     this.combatPulseGain.connect(this.musicGain);
+
+    // Batmobile low V8/turbine idle+rev oscillator (muted unless driving)
+    const engFilter = this.ctx.createBiquadFilter();
+    engFilter.type = 'lowpass';
+    engFilter.frequency.value = 260;
+
+    this.engineGain = this.ctx.createGain();
+    this.engineGain.gain.value = 0;
+
+    this.engineOsc = this.ctx.createOscillator();
+    this.engineOsc.type = 'sawtooth';
+    this.engineOsc.frequency.value = 48;
+    this.engineOsc.connect(engFilter);
+    engFilter.connect(this.engineGain);
+    this.engineGain.connect(this.sfxGain!);
+    this.engineOsc.start();
+  }
+
+  public updateBatmobileEngine(active: boolean, speedNorm: number, boosting: boolean): void {
+    if (!this.initialized || !this.ctx || !this.engineOsc || !this.engineGain) return;
+    const now = this.ctx.currentTime;
+    if (!active) {
+      this.engineGain.gain.setTargetAtTime(0, now, 0.08);
+      return;
+    }
+    const targetFreq = 46 + speedNorm * 88 + (boosting ? 38 : 0);
+    const targetGain = 0.14 + speedNorm * 0.14 + (boosting ? 0.1 : 0);
+    this.engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.07);
+    this.engineGain.gain.setTargetAtTime(targetGain, now, 0.08);
+  }
+
+  public playEmpCannon(): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(680, now);
+    osc.frequency.exponentialRampToValueAtTime(95, now + 0.24);
+    g.gain.setValueAtTime(0.45, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  }
+
+  public playBatmobileSummon(): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const now = this.ctx.currentTime;
+    [340, 510, 680].forEach((f, idx) => {
+      const osc = this.ctx!.createOscillator();
+      const g = this.ctx!.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, now + idx * 0.06);
+      g.gain.setValueAtTime(0.22, now + idx * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+      osc.connect(g);
+      g.connect(this.sfxGain!);
+      osc.start(now + idx * 0.06);
+      osc.stop(now + idx * 0.06 + 0.2);
+    });
+  }
+
+  public playElectricRam(): void {
+    if (!this.ctx || !this.sfxGain || !this.noiseBuffer) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.16);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.19);
   }
 
   public update(dt: number, combatIntensity: number, isGliding: boolean): void {
